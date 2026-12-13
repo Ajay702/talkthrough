@@ -120,7 +120,7 @@ export async function record({ dir, config, only, synced = false }) {
     if (scenes.length !== part.sections.length) throw new Error(`${part.id}: ${scenes.length} scenes but ${part.sections.length} script sections`)
     const session = config.sessions[part.id]
     const storageState = session ? join(p.state, `${session}.json`) : undefined
-    if (storageState && !existsSync(storageState)) throw new Error(`${part.id} needs a saved "${session}" session: run "vfd session ${session}"`)
+    if (storageState && !existsSync(storageState)) throw new Error(`${part.id} needs a saved "${session}" session: run "talkthrough session ${session}"`)
 
     const browser = await chromium.launch({ executablePath: browserPath, headless: true })
     const ctx = await browser.newContext({ viewport: { width: W, height: H + HIDDEN_PX }, colorScheme: 'light', ...(storageState ? { storageState } : {}) })

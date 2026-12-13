@@ -11,7 +11,7 @@ const dur = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries
 const ENC = ['-c:v', 'libx264', '-crf', '19', '-preset', 'veryfast', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2']
 
 // Between two anchors: speed up (max 3x, hides page loads and typing) or slow down (max 2x, then hold a frame).
-function warpGraph(vlen, alen, raw) {
+export function warpGraph(vlen, alen, raw) {
   const pts = [{ v: 0, a: 0 }]
   for (const x of raw) { const l = pts[pts.length - 1]; if (x.v > l.v + 0.05 && x.a > l.a + 0.05) pts.push(x) }
   pts.push({ v: vlen, a: Math.max(alen, pts[pts.length - 1].a + 0.5) })
@@ -31,18 +31,18 @@ export function render({ dir, config }) {
   const outs = []
   for (const part of parseScript(p.script)) {
     const video = join(p.out, `${part.id}.mp4`), out = join(p.final, `${part.id}.mp4`)
-    if (!existsSync(video)) throw new Error(`Missing ${video}: run "vfd record" first.`)
+    if (!existsSync(video)) throw new Error(`Missing ${video}: run "talkthrough record" first.`)
     if (own) {
       const voice = join(p.voice, `${part.id}.webm`)
-      if (!existsSync(voice)) throw new Error(`Missing ${voice}: record it in "vfd studio".`)
+      if (!existsSync(voice)) throw new Error(`Missing ${voice}: record it in "talkthrough studio".`)
       ff(['-i', video, '-i', voice, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-16:TP=-1.5,apad',
         '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', out])
       console.log(`${part.id}: your voice over the screen → ${out}`)
     } else {
       const voice = join(p.tts, `${part.id}.wav`), anchorsFile = join(p.out, `${part.id}.anchors.json`)
-      if (!existsSync(voice)) throw new Error(`Missing ${voice}: run "vfd voice" first.`)
+      if (!existsSync(voice)) throw new Error(`Missing ${voice}: run "talkthrough voice" first.`)
       const anchors = existsSync(anchorsFile) ? JSON.parse(readFileSync(anchorsFile, 'utf8')) : []
-      if (!anchors.length) console.log(`${part.id}: no word anchors (record with "vfd record --synced" for word-exact timing)`)
+      if (!anchors.length) console.log(`${part.id}: no word anchors (record with "talkthrough record --synced" for word-exact timing)`)
       const { graph, aligned } = warpGraph(dur(video), dur(voice), anchors)
       ff(['-i', video, '-i', voice, '-filter_complex', graph, '-map', '[v]', '-map', '1:a', ...ENC, '-shortest', out])
       console.log(`${part.id}: ${aligned} actions lined up with their words → ${out}`)

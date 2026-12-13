@@ -14,7 +14,12 @@ export function startStudio(dir, port = 8766) {
   const send = (res, code, body, type = 'text/plain') => {
     res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(body)
   }
+  // Only this machine's own pages may talk to the studio. A website open in another tab could otherwise
+  // POST to localhost and overwrite your takes; checking Host also stops DNS-rebinding tricks.
+  const local = new Set([`localhost:${port}`, `127.0.0.1:${port}`])
+  const trusted = (req) => local.has(req.headers.host ?? '') && (!req.headers.origin || local.has(req.headers.origin.replace(/^https?:\/\//, '')))
   const server = createServer((req, res) => {
+    if (!trusted(req)) return send(res, 403, 'forbidden')
     const url = new URL(req.url, 'http://localhost')
     const partIds = () => parseScript(p.script).map((x) => x.id)
     try {

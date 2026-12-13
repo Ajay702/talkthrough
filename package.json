@@ -1,21 +1,49 @@
 {
-  "name": "voice-first-demo",
-  "version": "0.1.1",
-  "description": "Narrated product demo videos for your app: record your voice first (or clone it), and the screen recording builds itself around your words.",
+  "name": "talkthrough",
+  "version": "0.2.0",
+  "description": "Talk it through once, get a narrated demo video of your app. Your voice (or its clone) leads; the screen recording keeps up.",
   "type": "module",
   "bin": {
-    "vfd": "bin/vfd.mjs",
-    "voice-first-demo": "bin/vfd.mjs"
+    "talkthrough": "bin/talkthrough.mjs",
+    "vfd": "bin/talkthrough.mjs"
   },
-  "files": ["bin", "src", "templates", "README.md", "LICENSE"],
-  "engines": { "node": ">=18" },
+  "files": [
+    "bin",
+    "src",
+    "templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",
     "playwright": "^1.65.0"
   },
-  "keywords": ["demo-video", "screen-recording", "playwright", "voice-clone", "elevenlabs", "text-to-speech", "claude", "product-demo", "cli"],
-  "repository": { "type": "git", "url": "git+https://github.com/Ajay702/talkthrough.git" },
+  "keywords": [
+    "demo-video",
+    "screen-recording",
+    "product-demo",
+    "playwright",
+    "voice-clone",
+    "elevenlabs",
+    "text-to-speech",
+    "narration",
+    "claude",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ajay702/talkthrough.git"
+  },
   "homepage": "https://github.com/Ajay702/talkthrough#readme",
-  "author": "Ajay Raghav",
+  "bugs": {
+    "url": "https://github.com/Ajay702/talkthrough/issues"
+  },
+  "author": "Ajay Raghav (https://github.com/Ajay702)",
   "license": "MIT"
 }

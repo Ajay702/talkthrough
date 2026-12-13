@@ -1,0 +1,52 @@
+# Publishes to npm when you push a version tag:
+#   npm version patch   (bumps package.json and creates the tag, e.g. v0.2.1)
+#   git push --follow-tags
+#
+# Uses npm trusted publishing, so there's no NPM_TOKEN secret. It's set up on
+# npmjs.com for repository Ajay702/talkthrough and workflow file release.yml.
+name: release
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write  # create the GitHub release
+  id-token: write  # lets npm verify this workflow (trusted publishing)
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or newer.
+      - run: npm install -g npm@latest
+      - run: npm ci
+      - run: npm test
+
+      - name: Check the tag matches package.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(node -p "require('./package.json').version")"
+          if [ "$tag" != "$pkg" ]; then
+            echo "::error::Tag v$tag does not match package.json version $pkg"
+            exit 1
+          fi
+
+      # Skipped when this version is already on npm (e.g. the first release, published by hand).
+      - name: Publish to npm
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          if npm view "talkthrough@$v" version >/dev/null 2>&1; then
+            echo "talkthrough@$v is already on npm, skipping publish"
+          else
+            npm publish --access public
+          fi
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
